@@ -55,7 +55,7 @@ jobs:
         if: runner.os == 'Linux'
         # `--version` never loads Tk. Open the real window on a virtual display: it must still be
         # running when timeout stops it (exit 124); a missing module exits sooner with 1.
-        run: timeout 15 xvfb-run -a ./dist/wowfish-gui || test $? -eq 124
+        run: timeout 15 xvfb-run -a ./dist/fishfry-gui || test $? -eq 124
 
       - name: Smoke GUI window (Windows)
         # Open the real window: unlike `--version` it runs logging setup with no console. A crash
@@ -64,45 +64,45 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Start-Process .\dist\wowfish-gui.exe
+          Start-Process .\dist\fishfry-gui.exe
           $title = ''
-          for ($i = 0; $i -lt 30 -and $title -notlike 'wowfish *'; $i++) {
+          for ($i = 0; $i -lt 30 -and $title -notlike 'fishfry *'; $i++) {
             Start-Sleep 1
-            $title = (Get-Process wowfish-gui -ErrorAction SilentlyContinue |
+            $title = (Get-Process fishfry-gui -ErrorAction SilentlyContinue |
               Where-Object MainWindowTitle | Select-Object -First 1).MainWindowTitle
           }
-          Get-Process wowfish-gui -ErrorAction SilentlyContinue | Stop-Process -Force
-          if ($title -notlike 'wowfish *') {
-            Write-Error "wowfish-gui.exe never opened its window (last window title: '$title')"
+          Get-Process fishfry-gui -ErrorAction SilentlyContinue | Stop-Process -Force
+          if ($title -notlike 'fishfry *') {
+            Write-Error "fishfry-gui.exe never opened its window (last window title: '$title')"
             exit 1
           }
 
       - name: Smoke and rename (POSIX)
         if: runner.os != 'Windows'
         run: |
-          ./dist/wowfish --version
-          ./dist/wowfish doctor
-          ./dist/wowfish-gui --version
-          mv dist/wowfish "dist/wowfish-${GITHUB_REF_NAME#v}-${{ matrix.target }}"
-          mv dist/wowfish-gui "dist/wowfish-gui-${GITHUB_REF_NAME#v}-${{ matrix.target }}"
+          ./dist/fishfry --version
+          ./dist/fishfry doctor
+          ./dist/fishfry-gui --version
+          mv dist/fishfry "dist/fishfry-${GITHUB_REF_NAME#v}-${{ matrix.target }}"
+          mv dist/fishfry-gui "dist/fishfry-gui-${GITHUB_REF_NAME#v}-${{ matrix.target }}"
 
       - name: Smoke and rename (Windows)
-        # wowfish-gui.exe is a windowed app: PowerShell only waits for it (and sets
+        # fishfry-gui.exe is a windowed app: PowerShell only waits for it (and sets
         # $LASTEXITCODE) when its output is piped.
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          .\dist\wowfish.exe --version; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          .\dist\wowfish.exe doctor;    if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          .\dist\wowfish-gui.exe --version | Out-Host; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\dist\fishfry.exe --version; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\dist\fishfry.exe doctor;    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\dist\fishfry-gui.exe --version | Out-Host; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $v = $env:GITHUB_REF_NAME.TrimStart("v")
-          Move-Item dist\wowfish.exe "dist\wowfish-$v-${{ matrix.target }}.exe"
-          Move-Item dist\wowfish-gui.exe "dist\wowfish-gui-$v-${{ matrix.target }}.exe"
+          Move-Item dist\fishfry.exe "dist\fishfry-$v-${{ matrix.target }}.exe"
+          Move-Item dist\fishfry-gui.exe "dist\fishfry-gui-$v-${{ matrix.target }}.exe"
 
       - uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.target }}
-          path: dist/wowfish-*
+          path: dist/fishfry-*
           if-no-files-found: error
 
   publish:
@@ -117,7 +117,7 @@ jobs:
           merge-multiple: true
           path: dist
       - name: Checksums
-        run: cd dist && sha256sum wowfish-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: cd dist && sha256sum fishfry-* > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v3
         with:
           files: dist/*
